@@ -157,6 +157,11 @@ class BaseDataObject(object):
                     else:
                         setattr(self, member[0], dct_json[member[0]])
                 except Exception as e:
+                    import logging
+                    logging.getLogger(__name__).warning(
+                        "Failed to set field '%s' from JSON value %r: %s",
+                        member[0], dct_json.get(member[0]), e
+                    )
                     return False
         for item in self._SubObjectMapping:
             # Set the containing list as empty
