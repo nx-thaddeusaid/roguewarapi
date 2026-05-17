@@ -20,5 +20,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Install package and test dependencies
         run: pip install -e ".[test]"
-      - name: Run unit tests (benchmarks run in disable mode — functional check only)
-        run: python -m pytest tests/ -v -m "not integration" --benchmark-disable
+      - name: Run unit tests with coverage
+        run: |
+          python -m pytest tests/ -v -m "not integration" --benchmark-disable \
+            --cov=roguewarapi --cov-report=term-missing --cov-fail-under=90

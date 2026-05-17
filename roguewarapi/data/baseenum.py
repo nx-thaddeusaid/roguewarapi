@@ -97,7 +97,7 @@ class BaseEnum(object):
                 pass
             else:
                 lst_filtered_members.append(member)
-        return sorted(lst_filtered_members, key=cls._sort_key)
+        return sorted(lst_filtered_members, key=cls._sortKey)
 
     @classmethod
     def _sortKey(cls, lst_member):

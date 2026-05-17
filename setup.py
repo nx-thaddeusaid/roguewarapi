@@ -10,6 +10,6 @@ setup(
     author_email='',
     description='Client API for RogueWar Site',
     extras_require={
-        'test': ['pytest', 'pytest-benchmark'],
+        'test': ['pytest', 'pytest-benchmark', 'pytest-cov'],
     },
 )
