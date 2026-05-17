@@ -1,0 +1,29 @@
+name: API Integration Tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      server_url:
+        description: "roguewar server base URL"
+        required: false
+        default: "http://roguewar.org"
+  schedule:
+    # Run daily at 07:00 UTC (1h after PersistentMap contract tests)
+    - cron: "0 7 * * *"
+
+jobs:
+  integration-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package and test dependencies
+        run: pip install -e ".[test]" || pip install -e . && pip install pytest requests
+      - name: Run integration tests
+        env:
+          ROGUEWAR_SERVER_URL: ${{ github.event.inputs.server_url || 'http://roguewar.org' }}
+          ROGUEWAR_APP_NAME: ${{ secrets.ROGUEWAR_APP_NAME }}
+          ROGUEWAR_APP_SECRET: ${{ secrets.ROGUEWAR_APP_SECRET }}
+        run: python -m pytest tests/test_integration.py -v --tb=short
