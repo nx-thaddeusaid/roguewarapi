@@ -40,7 +40,7 @@ class RogueWarApi:
             self.BaseUri = url + '/api/'
         self.appToken = ''
         self.Logger = logging.getLogger("RogueWarApi")
-        self.Logger.setLevel(logging.INFO)
+        self.Logger.setLevel(logging.DEBUG)
         if loggerhandler is None:
             nullhandler = logging.NullHandler()
             self.Logger.addHandler(nullhandler)
@@ -72,8 +72,10 @@ class RogueWarApi:
                     firstarg = True
                 else:
                     url += f'&{kwarg}={kwargs[kwarg]}'
-            self.Logger.info(f'Sending Get request to: {url}')
+            self.Logger.debug(f'GET {url}')
+            _t0 = time.monotonic()
             result = requests.get(url, headers=self._getHeaders(headers), verify=False)
+            self.Logger.debug(f'GET {url} → {result.status_code} in {time.monotonic() - _t0:.3f}s')
             if result.ok:
                 if callback is not None:
                     callback(result.json())
@@ -84,11 +86,9 @@ class RogueWarApi:
                 if result.status_code == 401 and reauth:
                     if self._getAuthToken():
                         return self._sendGetRequest(uri, callback=callback, headers=headers, reauth=False, **kwargs)
-                self.Logger.info(f'Request Failed: {result.status_code}')
-        except:
-            self.Logger.critical('Request Failed!')
-            for line in traceback.format_exc().split("\n"):
-                self.Logger.critical(line)
+                self.Logger.warning(f'GET {url} failed: HTTP {result.status_code}')
+        except Exception:
+            self.Logger.critical(f'GET {url} raised an exception', exc_info=True)
         return False
 
     def _sendPostRequest(self, uri, callback=None, jData=None, headers=None, reauth=True, **kwargs):
@@ -101,12 +101,14 @@ class RogueWarApi:
                     firstarg = True
                 else:
                     url += f'&{kwarg}={kwargs[kwarg]}'
-            self.Logger.info(f'Sending Get request to: {url}')
+            self.Logger.debug(f'POST {url}')
+            _t0 = time.monotonic()
             if jData is not None:
                 bData = jData.encode()
                 result = requests.post(url, headers=self._getHeaders(headers), data=bData, verify=False)
             else:
                 result = requests.post(url, headers=self._getHeaders(headers), verify=False)
+            self.Logger.debug(f'POST {url} → {result.status_code} in {time.monotonic() - _t0:.3f}s')
             if result.ok:
                 if callback is not None:
                     callback(result.json())
@@ -117,11 +119,9 @@ class RogueWarApi:
                 if result.status_code == 401 and reauth:
                     if self._getAuthToken():
                         return self._sendPostRequest(uri, callback=callback, jData=jData, headers=headers, reauth=False, **kwargs)
-                self.Logger.info(f'Request Failed: {result.status_code}')
-        except:
-            self.Logger.critical('Request Failed!')
-            for line in traceback.format_exc().split("\n"):
-                self.Logger.critical(line)
+                self.Logger.warning(f'POST {url} failed: HTTP {result.status_code}')
+        except Exception:
+            self.Logger.critical(f'POST {url} raised an exception', exc_info=True)
         return False
 
     def _authCallback(self, jData):
