@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+# Run unit tests if any Python files are staged
+if git diff --cached --name-only | grep -qE '\.py$'; then
+    echo "Running unit tests..."
+    python -m pytest tests/ -q -m "not integration" --benchmark-disable
+fi
